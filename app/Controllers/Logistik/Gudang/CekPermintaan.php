@@ -23,7 +23,9 @@ class CekPermintaan extends BaseController
     {
         if ($this->request->isAJAX()) {
 
-            $page = (int) $this->request->getVar('page') ?? 1;
+            // getVar('page') null -> (int) null = 0, jadi ?? 1 tidak pernah kena.
+            // Paksa minimal halaman 1 agar offset tidak negatif.
+            $page = max(1, (int) $this->request->getVar('page'));
             $limit = 4;
             $offset = ($page - 1) * $limit;
 
@@ -33,15 +35,19 @@ class CekPermintaan extends BaseController
                 ->distinct()
                 ->orderBy('logistik_permintaan.tanggal', 'DESC');
 
-            if ($this->request->getVar('search')) {
+            $search = $this->request->getVar('search');
+            // Bisa datang sebagai array (search[value]) dari DataTables.
+            if (is_array($search)) {
+                $search = $search['value'] ?? '';
+            }
+            if ($search !== null && $search !== '') {
                 $query
-                    ->like('logistik_permintaan.no_permintaan', $this->request->getVar('search'))
-                    ->orLike('logistik_permintaan.penerima', $this->request->getVar('search'))
-                    ->orLike('logistik_permintaan.tanggal', $this->request->getVar('search'));
+                    ->like('logistik_permintaan.no_permintaan', $search)
+                    ->orLike('logistik_permintaan.penerima', $search)
+                    ->orLike('logistik_permintaan.tanggal', $search);
             }
             // die;
-            //$result = $query->limit($limit, $offset)->get()->getResultArray();
-            $result = $query->get()->getResultArray();
+            $result = $query->limit($limit, $offset)->get()->getResultArray();
 
             $total_data = $query->countAllResults(false);
 
@@ -96,26 +102,43 @@ class CekPermintaan extends BaseController
             $status = $this->request->getVar('status');
             $no_permintaan = $this->request->getVar('no_permintaan');
 
-            $logistik_permintaan_cek = $this->db->table('logistik_permintaan_cek');
+            $rows = $this->db->table('logistik_permintaan_cek')
+                ->where('no_permintaan', $no_permintaan)
+                ->get()->getResultArray();
 
-            $update = $logistik_permintaan_cek->where('no_permintaan', $no_permintaan)->update(['status' => $status]);
-
-            if ($status == 'Y') {
-                $logistik_permintaan_update = $this->db->table('logistik_permintaan_cek')
-                    ->where('no_permintaan', $no_permintaan)
-                    ->get()->getResultArray();
-
-                foreach ($logistik_permintaan_update as $row) {
-                    $logistik_barang = $this->db->table('logistik_barang')
-                        ->where('id', $row['barang_id'])
-                        ->get()->getRow();
-
-                    $updateStokBarang = $this->db->table('logistik_barang')
-                        ->set(['stok_akhir' => $logistik_barang->stok_akhir - $row['verifikasi_stok']])
-                        ->where('id', $row['barang_id'])
-                        ->update();
+            // Cegah pemotongan stok ganda: hanya potong bila sebelumnya belum 'Y'
+            // (setidaknya ada satu baris yang statusnya bukan 'Y').
+            $sudah_verifikasi = !empty($rows);
+            foreach ($rows as $row) {
+                if ($row['status'] !== 'Y') {
+                    $sudah_verifikasi = false;
+                    break;
                 }
             }
+
+            $this->db->transStart();
+
+            $update = $this->db->table('logistik_permintaan_cek')
+                ->where('no_permintaan', $no_permintaan)
+                ->update(['status' => $status]);
+
+            if ($status == 'Y' && !$sudah_verifikasi) {
+                foreach ($rows as $row) {
+                    $logistik_barang = $this->db->table('logistik_barang')
+                        ->where('id', $row['barang_id'])
+                        ->get()->getRowArray();
+
+                    if ($logistik_barang) {
+                        $this->db->table('logistik_barang')
+                            ->where('id', $row['barang_id'])
+                            ->update([
+                                'stok_akhir' => (int) $logistik_barang['stok_akhir'] - (int) $row['verifikasi_stok'],
+                            ]);
+                    }
+                }
+            }
+
+            $this->db->transComplete();
 
             if ($update) {
                 echo json_encode(['status' => 'success']);
@@ -123,7 +146,7 @@ class CekPermintaan extends BaseController
                 echo json_encode(['status' => 'error']);
             }
         } else {
-            return redirect()->to(base_url('gudang/cek-permintaan'));
+            return redirect()->to(base_url('ekas/gudang/cek-permintaan'));
         }
     }
 

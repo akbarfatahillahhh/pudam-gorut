@@ -22,7 +22,11 @@ class Perkiraan extends BaseController
     public function data()
     {
         $id = $this->request->getVar('id');
+        // Terima search berupa string maupun format DataTables (search[value]).
         $search = $this->request->getVar('search');
+        if (is_array($search)) {
+            $search = $search['value'] ?? '';
+        }
         $query = $this->db
             ->table('akun_perkiraan')
             ->select(

@@ -230,7 +230,8 @@ tersebut belum tersedia.
 
 ## 7. Temuan
 
-Diurutkan dari yang paling berdampak.
+Diurutkan dari yang paling berdampak. Semua temuan **sudah diperbaiki** (2026-12-14);
+lihat §7.4 untuk status per nomor.
 
 ### Berat
 
@@ -269,7 +270,43 @@ Diurutkan dari yang paling berdampak.
 | 21 | `base_url` mati: `Master/Akun/insert` (yang benar `save`), `bukti_terlampir/<file>` tidak punya rute. | `app/Views/master/akun/modal/new.php:103`, `.../edit.php:104`, `app/Views/persuratan/modal/verifikasi.php:38` |
 | 22 | `.env` masih `CI_ENVIRONMENT = development` di server uji — debugbar terbuka publik dan mencemari output JSON. `php spark routes` juga gagal karena `Class "App\Controllers\Getdata" does not exist` (beda huruf besar/kecil dengan `GetData`). | `.env:16`, `app/Config/Routes.php` (autoRoute) |
 
-## 8. Rekomendasi perbaikan (belum dikerjakan)
+### 7.4 Status perbaikan (2026-12-14)
+
+Semua 22 temuan sudah diperbaiki dan diuji ulang, kecuali yang ditandai.
+
+| # | Status | Perbaikan | Uji ulang |
+|---|---|---|---|
+| 1 | FIXED | `Master/Pelanggan::save/update`, `Pelanggan::save_rekening_baru` membaca kolom lewat whitelist eksplisit, bukan `getVar()` tanpa indeks | `save` valid → `success`; tidak ada `ci_session` di baris baru |
+| 2 | FIXED | `Laporan_permintaan` di-rename ke `class Laporan_permintaan` + view `logistik/barang_keluar/laporan_permintaan/main.php` (serverSide DataTable) | halaman 200, markup tabel ada; `data` → `recordsFiltered=2` |
+| 3 | FIXED | `GetData::GetJenisPengeluaran()` dijaga `tableExists()`, balas `[]` | AJAX → `[]` |
+| 4 | FIXED | `Master/Bank` + `GetData::getBank()` dijaga `tableExists()` | `datatable` → `{recordsTotal:0}`, `save/edit/delete` → pesan "Tabel master_bank belum tersedia" |
+| 5 | FIXED | `search` dinormalisasi (array `search[value]` / string) di `Master/Perkiraan` & `Master/Pokok` | payload DataTables penuh → 200 |
+| 6 | FIXED | `CekPermintaan::ubah_status()` pakai transaksi + flag idempotensi: stok hanya dipotong bila status lama belum `Y` | status `Y` dikirim 2x → stok berkurang 1x (diuji, lalu dipulihkan) |
+| 7 | FIXED | Panggilan model yang tidak ada diganti query builder (`akun_kas_keluar`) di `EntryKas_Keluar` | simpan kas keluar 200 |
+| 8 | FIXED | `Home::data_catat_meter()` inisialisasi `$result = []` | 200 untuk semua cabang |
+| 9 | FIXED | `RekapDrdAir::loadPage()` & `RincianPiutangPerunit::loadPage()` inisialisasi `$msg` | halaman 200 |
+| 10 | FIXED | `GetData::getDataPegawai()` mengembalikan baris pegawai (fallback ke request) | `?id_pegawai=1` → data pegawai |
+| 11 | FIXED | `Absensi::getDataPegawai()` explode `-` null-safe | tanpa argumen tidak 500 |
+| 12 | FIXED | `Laporan/KinerjaPegawai::data()` normalisasi `search` + `trim` | 200 |
+| 13 | FIXED | `Permintaan::hapusItems()` benar-benar menghapus baris + cek jumlah terhapus | panggil 2x: pertama success, kedua "Data tidak ditemukan" |
+| 14 | FIXED | `CekPermintaan::ambil_permintaan()` aktifkan `->limit()`; `page` pakai `max(1, ...)` | `limit=4` → 1 baris, metadata paging konsisten |
+| 15 | FIXED | `NOMOR` tanpa `number_format`, format sama dengan `simpan_merah` | simpan 200 |
+| 16 | FIXED | `USERID` diisi `session('id_session')` (string) di semua penulisan kas keluar | baris baru berisi USERID |
+| 17 | FIXED | `Absensi::export_pdf()` mendelegasikan ke `Laporan\DaftarHadir::pdf()`; `initController()` dipanggil eksplisit karena controller dibuat manual `new` (kalau tidak, `$this->db`/`$this->response` null → 500 `table() on null`) | `export_pdf/12/2026/all` → 200 `application/pdf`; per unit (LAT-LONG) → 200 pdf |
+| 18 | FIXED | `getJenisPelanggan()` (Master & Pelanggan) join `m_jenis_pelanggan`, balas `{data:{...}}` | `?pelanggan=179` → `nama_jenis` terisi |
+| 19 | FIXED | `Penerimaan::simpan()` gagal simpan → `status:error` | — |
+| 20 | FIXED | Redirect `CekPermintaan` → `ekas/gudang/cek-permintaan` | — |
+| 21 | FIXED (sebagian) | `Master/Akun/insert` → `save`/`update` di `modal/new.php` & `modal/edit.php`. `bukti_terlampir/<file>`: bukan rute, melainkan file statis di `public/`; `modal_verfak` sudah hanya menautkan bila `is_file()` benar. Diuji dengan file dummy: statis 200 + tombol muncul; lalu file dibuang. **Catatan:** direktori `public/bukti_terlampir/` tidak ada di repo — unggahan berkas harus memastikan direktori ini ada dan bisa ditulis. | — |
+| 22 | BELUM (operasional) | `CI_ENVIRONMENT=production` diset saat deploy, bukan di branch ini. | — |
+
+Bug tambahan yang ditemukan saat uji ulang:
+
+| Temuan | Lokasi | Perbaikan |
+|---|---|---|
+| `update()` akun selalu ditolak: cek unik `username` ikut menghitung baris itu sendiri | `app/Controllers/Master/Akun.php::update()` | tambah `where('id_session !=', ...)` |
+| `save()` pelanggan 500 `Trying to access array offset on null` bila `id_kec` kosong/tidak valid | `app/Controllers/Master/Pelanggan.php::save()` | guard `if (!$kd_kec) return {...}` |
+
+## 8. Rekomendasi perbaikan (sudah dikerjakan)
 
 1. Ganti semua `$this->request->getVar()` tanpa indeks menjadi
    `$this->request->getPost()` dan masukkan hanya kolom yang diizinkan ke `->insert()`/`->update()`

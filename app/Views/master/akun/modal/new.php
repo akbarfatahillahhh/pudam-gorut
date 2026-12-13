@@ -100,7 +100,7 @@
         e.preventDefault();
         $.ajax({
             type: "post",
-            url: "<?= base_url('Master/Akun/insert') ?>",
+            url: "<?= base_url('Master/Akun/save') ?>",
             data: $(this).serialize(),
             dataType: "json",
             success: function(response) {

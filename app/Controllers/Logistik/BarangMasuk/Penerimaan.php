@@ -131,7 +131,7 @@ class Penerimaan extends BaseController
             if ($insert) {
                 echo json_encode(['status' => 'success', 'message' => 'Data Berhasil Disimpan']);
             } else {
-                echo json_encode(['status' => 'success', 'message' => 'Data Gagal Disimpan']);
+                echo json_encode(['status' => 'error', 'message' => 'Data Gagal Disimpan']);
             }
         } else {
             echo json_encode(['status' => 'error', 'message' => 'No. Faktur Sudah Ada']);

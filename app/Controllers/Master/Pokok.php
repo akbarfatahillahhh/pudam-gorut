@@ -22,7 +22,11 @@ class Pokok extends BaseController
     public function data()
     {
         $jabatan = $this->request->getVar('jabatan');
+        // Terima search berupa string maupun format DataTables (search[value]).
         $search = $this->request->getVar('search');
+        if (is_array($search)) {
+            $search = $search['value'] ?? '';
+        }
 
 
         $query = $this->db->table('tugas_pokok');

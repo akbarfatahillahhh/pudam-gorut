@@ -32,9 +32,9 @@ class EntryKas_Keluar extends BaseController
 				->select('max(NOMOR) as nomor')
 				->where(["DATE_FORMAT(TANGGAL,'%Y')" => $cekTahun])
 				->get();
-				
+
 				$getnomor = $query->getRow();
-				if($getnomor->nomor >= 1){
+				if($getnomor && $getnomor->nomor >= 1){
 					$geNov = $getnomor->nomor + 1;
 				}else{
 					$geNov = 1;
@@ -67,7 +67,7 @@ class EntryKas_Keluar extends BaseController
 							'YG_MENERIMA' => $this->request->getPost('yg_menerima'),
 							'KETERANGAN' => $this->request->getPost('keterangan'),
 							'STATUS' => $this->request->getPost('status'),
-							'USERID' => '',
+							'USERID' => (string) (session('id_session') ?? session('id') ?? ''),
 						));
 						$indexH++;
 					}
@@ -98,7 +98,7 @@ class EntryKas_Keluar extends BaseController
 			->get();
 			
 			$getnomor = $query->getRow();
-			if($getnomor->nomor >= 1){
+			if($getnomor && $getnomor->nomor >= 1){
 				$geNov = $getnomor->nomor + 1;
 			}else{
 				$geNov = 1;
@@ -121,11 +121,10 @@ class EntryKas_Keluar extends BaseController
 					'YG_MENERIMA' => $this->request->getPost('yg_menerima'),
 					'KETERANGAN' => $this->request->getPost('keterangan'),
 					'STATUS' => "N",
-					'USERID' => '',
+					'USERID' => (string) (session('id_session') ?? session('id') ?? ''),
 				];
 
-				$simpanvovermerah = new Model_kas_keluar();
-				$simpanvovermerah->insert($simpandata); // insert banyak record
+				$this->db->table('akun_kas_keluar')->insert($simpandata);
 
 			$msg = [
 				'sukses' => 'Berhasil! Berhasil! Silahkan cetak voucer di Tabel Daftar Pengeluaran!'
@@ -175,8 +174,14 @@ class EntryKas_Keluar extends BaseController
             $nomorAKhir = $this->db->table('akun_kas_keluar')->select('NOMOR')->orderBy('NOMOR', 'DESC')->limit(1)->get()->getRowArray();
             
             foreach($data['rows'] as $key => $value){
+                // NOMOR bertipe decimal: jangan pakai number_format (pemisah ribuan
+                // akan dibaca MySQL sebagai desimal).
+                $nomor = empty($data['NOMOR'])
+                    ? (float) $nomorAKhir['NOMOR'] + 1
+                    : (float) str_replace('.', '', $data['NOMOR']);
+
                 $dataInsert = [
-                    'NOMOR' => (empty($data['NOMOR']) ? number_format($nomorAKhir['NOMOR'] + 1, 0, ',', '.') : $data['NOMOR']),
+                    'NOMOR' => $nomor,
                     'TANGGAL' => $data['TANGGAL'],
                     'NO_GIRO' => $data['NO_GIRO'],
                     'BAGIAN_DIREKSI' => $data['BAGIAN_DIREKSI'],
@@ -188,6 +193,7 @@ class EntryKas_Keluar extends BaseController
                     'PERKIRAAN_ID' => $value['PERKIRAAN_ID'],
                     'DEBET' => $value['DEBET'],
                     'KREDIT' => $value['KREDIT'],
+                    'USERID' => (string) (session('id_session') ?? session('id') ?? ''),
                 ];
                 
                 $table->insert($dataInsert);

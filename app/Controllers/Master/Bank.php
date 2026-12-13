@@ -21,6 +21,17 @@ class Bank extends BaseController
 
     public function datatable()
     {
+        // Tabel master_bank belum tersedia di db_pdam: kembalikan hasil kosong
+        // agar halaman tidak 500.
+        if (!$this->db->tableExists('master_bank')) {
+            return $this->response->setJSON([
+                'draw' => (int) ($this->request->getVar('draw') ?? 0),
+                'recordsTotal' => 0,
+                'recordsFiltered' => 0,
+                'data' => [],
+            ]);
+        }
+
         $table = $this->db->table('master_bank');
 
         return DataTable::of($table)
@@ -53,6 +64,11 @@ class Bank extends BaseController
     {
         $id = $this->request->getVar('id');
 
+        if (!$this->db->tableExists('master_bank')) {
+            echo json_encode(['status' => false, 'message' => 'Tabel master_bank belum tersedia']);
+            return;
+        }
+
         $table = $this->db->table('master_bank')->where('ID', $id)->get()->getRowArray();
 
         $data['title'] = $this->title;
@@ -65,6 +81,11 @@ class Bank extends BaseController
 
     public function save()
     {
+        if (!$this->db->tableExists('master_bank')) {
+            echo json_encode(['status' => false, 'message' => 'Tabel master_bank belum tersedia']);
+            return;
+        }
+
         $data = $this->request->getPost();
 
         $table = $this->db->table('master_bank');
@@ -80,6 +101,11 @@ class Bank extends BaseController
 
     public function delete()
     {
+        if (!$this->db->tableExists('master_bank')) {
+            echo json_encode(['status' => false, 'message' => 'Tabel master_bank belum tersedia']);
+            return;
+        }
+
         $id = $this->request->getVar('id');
         $this->db->table('master_bank')->where('ID', $id)->delete();
         echo json_encode(['status' => true]);

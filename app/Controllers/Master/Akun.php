@@ -284,7 +284,12 @@ class Akun extends BaseController
     {
         $data = $this->request->getPost();
 
-        $cek_username = $this->db->table('users')->where('username', $data['username'])->countAllResults();
+        // Kecualikan baris sendiri: kalau username tidak diubah, baris ini
+        // tetap terhitung dan update akan selalu ditolak.
+        $cek_username = $this->db->table('users')
+            ->where('username', $data['username'])
+            ->where('id_session !=', $data['id_session'])
+            ->countAllResults();
 
         if ($cek_username > 0) {
             $msg = [

@@ -118,9 +118,24 @@ class Pelanggan extends BaseController
 
     public function save()
     {
-        $data = $this->request->getVar();
-        $data += ['petugas' => session('nama_lengkap')];
+        // Ambil field per nama (whitelist) agar data dari $_REQUEST seperti ci_session
+        // tidak ikut masuk ke insert().
+        $data = [];
+        foreach ([
+            'tgl_registrasi', 'no_reg', 'NIK', 'nama_lengkap', 'status_pendaftaran',
+            'penghuni_tetap', 'penghuni_tidak_tetap', 'jlh_kran', 'id_jasa', 'id_jenis',
+            'id_kab', 'id_kec', 'id_kel', 'alamat', 'tgl_pasang', 'petugas_pemasang',
+            'merek_meter', 'lama_pemasangan', 'ukuran_meter', 'kode_segel',
+        ] as $col) {
+            $data[$col] = $this->request->getVar($col);
+        }
+        $data['petugas'] = session('nama_lengkap');
         $kd_kec = $this->db->table('t_kecamatan')->where('id_kec', $data['id_kec'])->get()->getRowArray();
+        // id_kec wajib di form; kalau kosong/tidak valid sebelumnya error 500
+        // "Trying to access array offset on value of type null".
+        if (!$kd_kec) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Unit / lokasi (id_kec) tidak valid']);
+        }
         if ($data['id_jenis'] == 1) {
             $noRegistrasi = $kd_kec['kd_kecamatan'] . '-HU-' . $data['no_reg'];
         } else {
@@ -396,8 +411,18 @@ class Pelanggan extends BaseController
 
     public function update()
     {
-        $data = $this->request->getVar();
-        $query = $this->db->table('m_pelanggan')->where('id_pelanggan', $data['id_pelanggan'])->update($data);
+        $id_pelanggan = $this->request->getVar('id_pelanggan');
+        $data = [];
+        foreach ([
+            'no_sambungan', 'nama_pelanggan', 'id_jasa', 'id_jenis', 'id_kab',
+            'id_kec', 'id_kelurahan', 'alamat',
+        ] as $col) {
+            $value = $this->request->getVar($col);
+            if ($value !== null) {
+                $data[$col] = $value;
+            }
+        }
+        $query = $this->db->table('m_pelanggan')->where('id_pelanggan', $id_pelanggan)->update($data);
         if ($query) {
             echo json_encode(['message' => 'Data updated successfully']);
         } else {
@@ -409,6 +434,15 @@ class Pelanggan extends BaseController
     public function getJenisPelanggan()
     {
         $id_pelanggan = $this->request->getVar('pelanggan');
+        $data = null;
+        if ($id_pelanggan) {
+            $data = $this->db->table('m_pelanggan')
+                ->select('m_pelanggan.id_jasa, m_pelanggan.id_jenis, m_jenis_pelanggan.jenis_pelanggan AS nama_jenis')
+                ->join('m_jenis_pelanggan', 'm_jenis_pelanggan.id_jenis = m_pelanggan.id_jenis', 'left')
+                ->where('m_pelanggan.id_pelanggan', $id_pelanggan)
+                ->get()->getRowArray();
+        }
+        echo json_encode(['data' => $data]);
     }
 
     public function delete()

@@ -26,6 +26,7 @@ class RekapDrdAir extends BaseController
 
     public function loadPage($page)
     {
+        $msg = ['page' => ''];
         if ($page == 'perUnit') {
             $msg = ['page' =>  view('/laporan/rekap_drd_air/page/per_unit')];
         } else if ($page == 'perKel') {

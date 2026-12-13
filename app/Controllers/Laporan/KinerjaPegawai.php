@@ -42,6 +42,10 @@ class KinerjaPegawai extends BaseController
         $tglAwal  = $this->request->getVar('tglAwal') ?: date('Y-m-01');
         $tglAkhir = $this->request->getVar('tglAkhir') ?: date('Y-m-t');
         $cari     = $this->request->getVar('search');
+        if (is_array($cari)) {
+            $cari = $cari['value'] ?? '';
+        }
+        $cari = trim((string) $cari);
 
         $builder = $this->db->table('pegawai')
             ->select('pegawai.ID, pegawai.NIK, pegawai.NAMA, pegawai.STATUS')
@@ -54,10 +58,10 @@ class KinerjaPegawai extends BaseController
                 'left'
             );
 
-        if (!empty($cari['value'])) {
+        if ($cari !== '') {
             $builder->groupStart()
-                ->like('pegawai.NAMA', $cari['value'])
-                ->orLike('pegawai.NIK', $cari['value'])
+                ->like('pegawai.NAMA', $cari)
+                ->orLike('pegawai.NIK', $cari)
                 ->groupEnd();
         }
 

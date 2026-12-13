@@ -98,9 +98,30 @@ class Permintaan extends BaseController
         echo json_encode(['status' => 'success', 'message' => 'Data Berhasil Disimpan']);
     }
 
+    /**
+     * Hapus satu baris permintaan (tampung + baris verifikasi cek).
+     * Dulu stub kosong; UI tidak memakai lagi, tapi endpoint tetap
+     * dipertahankan agar pemanggil lama tidak mendapat "sukses" palsu.
+     */
     public function hapusItems()
     {
         $id = $this->request->getVar('id');
+
+        $row = $this->db->table('logistik_permintaan_tampung')->where('id', $id)->get()->getRowArray();
+        if (!$row) {
+            echo json_encode(['status' => 'error', 'message' => 'Data tidak ditemukan']);
+            return;
+        }
+
+        $this->db->transStart();
+        $this->db->table('logistik_permintaan_tampung')->where('id', $id)->delete();
+        $this->db->table('logistik_permintaan_cek')
+            ->where('no_permintaan', $row['no_permintaan'])
+            ->where('barang_id', $row['barang_id'])
+            ->delete();
+        $this->db->transComplete();
+
+        echo json_encode(['status' => 'success', 'message' => 'Data berhasil dihapus']);
     }
     public function ambilData()
     {

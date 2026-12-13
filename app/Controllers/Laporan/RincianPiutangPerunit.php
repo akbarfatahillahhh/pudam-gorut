@@ -21,6 +21,7 @@ class RincianPiutangPerunit extends BaseController
 
     public function loadPage($page)
     {
+        $msg = ['page' => ''];
         if ($page == 'perUnit') {
             $msg = ['page' =>  view('/laporan/rincian_piutang_perunit/page/per_unit')];
         }

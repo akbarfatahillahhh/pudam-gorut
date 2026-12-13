@@ -213,6 +213,15 @@ class Pelanggan extends BaseController
     public function getJenisPelanggan()
     {
         $id_pelanggan = $this->request->getVar('pelanggan');
+        $data = null;
+        if ($id_pelanggan) {
+            $data = $this->db->table('m_pelanggan')
+                ->select('m_pelanggan.id_jasa, m_pelanggan.id_jenis, m_jenis_pelanggan.jenis_pelanggan AS nama_jenis')
+                ->join('m_jenis_pelanggan', 'm_jenis_pelanggan.id_jenis = m_pelanggan.id_jenis', 'left')
+                ->where('m_pelanggan.id_pelanggan', $id_pelanggan)
+                ->get()->getRowArray();
+        }
+        echo json_encode(['data' => $data]);
     }
 
     public function export_pdf($pelanggan, $kecamatan, $kelurahan, $kelompok, $golongan)
@@ -617,7 +626,11 @@ class Pelanggan extends BaseController
 
     public function save_rekening_baru()
     {
-        $data = $this->request->getVar();
+        $data = [
+            'id_pelanggan' => $this->request->getVar('id_pelanggan'),
+            'tanggal' => $this->request->getVar('tanggal'),
+            'pemakaian_air_lalu' => $this->request->getVar('pemakaian_air_lalu'),
+        ];
 
         $db = $this->db->table('t_tagihan');
         $tgl = date('Y-m', strtotime($data['tanggal']));

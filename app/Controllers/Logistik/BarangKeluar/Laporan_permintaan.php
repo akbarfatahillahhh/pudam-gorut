@@ -5,7 +5,7 @@ namespace App\Controllers\Logistik\BarangKeluar;
 use App\Controllers\BaseController;
 use Hermawan\DataTables\DataTable;
 
-class laporan_permintaan extends BaseController
+class Laporan_permintaan extends BaseController
 {
     var $title;
     public function __construct()

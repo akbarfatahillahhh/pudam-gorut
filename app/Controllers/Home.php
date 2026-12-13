@@ -570,6 +570,7 @@ class Home extends BaseController
         $petugas = $this->request->getVar('petugas');
         $status = $this->request->getVar('status');
         $preview = $this->request->getVar('preview');
+        $result = [];
 
         if ($preview == 'detail') {
             $builder = $this->db->table('view_catat_meter');

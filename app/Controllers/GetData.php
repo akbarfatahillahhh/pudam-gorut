@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-class Getdata extends BaseController
+class GetData extends BaseController
 {
     public function getPegawai()
     {
@@ -18,7 +18,18 @@ class Getdata extends BaseController
         }
     }
 
-    public function getDataPegawai($id_pegawai) {}
+    public function getDataPegawai($id_pegawai = null)
+    {
+        // Argumen posisional boleh kosong; ambil dari request bila tidak diisi.
+        $id_pegawai = $id_pegawai ?? $this->request->getVar('id_pegawai');
+
+        $pegawai = $this->db->table('pegawai')
+            ->where('ID', $id_pegawai)
+            ->get()
+            ->getRowArray();
+
+        echo json_encode($pegawai ?: ['status' => 'error', 'message' => 'Data pegawai tidak ditemukan']);
+    }
 
     public function getJabatan()
     {
@@ -215,6 +226,11 @@ class Getdata extends BaseController
     public function GetJenisPengeluaran()
     {
         if ($this->request->isAJAX()) {
+            // Tabel m_jenis_pengeluaran belum tersedia di db_pdam.
+            if (!$this->db->tableExists('m_jenis_pengeluaran')) {
+                echo json_encode([]);
+                return;
+            }
             $caridata = $this->request->getGet('search');
             if ($caridata != '') {
                 $table = $this->db->table('m_jenis_pengeluaran')->LIKE('jenis_pengeluaran', $caridata)->get();
@@ -534,6 +550,11 @@ class Getdata extends BaseController
     public function getBank()
     {
         if ($this->request->isAJAX()) {
+            // Tabel master_bank belum tersedia di db_pdam.
+            if (!$this->db->tableExists('master_bank')) {
+                echo json_encode([]);
+                return;
+            }
             $table = $this->db->table('master_bank')->get();
             if ($table->getNumRows() > 0) {
                 $list = [];

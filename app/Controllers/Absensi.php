@@ -63,10 +63,14 @@ class Absensi extends BaseController
             $users->where('users.blokir', 'N');
 
             if ($unit != 'all') {
-                list($latitude, $longtitude) = explode("-", $unit);
+                $pecah = explode("-", (string) $unit);
+                $latitude = $pecah[0] ?? '';
+                $longtitude = $pecah[1] ?? '';
 
-                $users->where('pegawai.LATITUDE', $latitude);
-                $users->where('pegawai.LONGITUDE', $longtitude);
+                if ($latitude !== '' && $longtitude !== '') {
+                    $users->where('pegawai.LATITUDE', $latitude);
+                    $users->where('pegawai.LONGITUDE', $longtitude);
+                }
             }
 
             $result = $users->groupBy('users.id_pegawai')->get()->getResultArray();
@@ -273,5 +277,25 @@ class Absensi extends BaseController
         echo json_encode($msg);
     }
 
-    public function export_pdf($bulan, $tahun, $unit) {}
+    /**
+     * Ekspor PDF daftar hadir.
+     * Dulu kosong (tombol tidak menghasilkan apa pun). Logika cetak sudah
+     * ada di Laporan\DaftarHadir::pdf() dan menerima id unit format
+     * "LATITUDE-LONGITUDE" maupun "all", jadi cukup didelegasikan.
+     */
+    public function export_pdf($bulan = null, $tahun = null, $unit = null)
+    {
+        $bulan = $bulan ?? $this->request->getVar('bulan');
+        $tahun = $tahun ?? $this->request->getVar('tahun');
+        $unit  = $unit ?? $this->request->getVar('unit');
+
+        // Controller yang dibuat manual dengan `new` tidak melewati
+        // initController(), jadi $this->db/$this->response di dalamnya null.
+        // Panggil initController() eksplisit memakai request/response milik
+        // controller ini.
+        $laporan = new \App\Controllers\Laporan\DaftarHadir();
+        $laporan->initController($this->request, $this->response, $this->logger);
+
+        return $laporan->pdf($bulan, $tahun, $unit);
+    }
 }

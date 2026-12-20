@@ -20,7 +20,7 @@
                 <button type="button" class="btn btn-sm btn-danger" id="exportPdf">
                     <i class="fa fa-file-pdf"></i> PDF
                 </button>
-                <button type="button" class="btn btn-sm btn-success" id="exportExcel">
+                <button type="button" class="btn btn-sm btn-success" id="btnExportExcel">
                     <i class="fa fa-file-excel"></i> Excel
                 </button>
                 <button type="button" class="btn btn-sm btn-primary" id="btnAdd">
@@ -340,7 +340,7 @@
         });
     }
 
-    $('#exportExcel').click(function(e) {
+    $('#btnExportExcel').click(function(e) {
         e.preventDefault();
         window.location.href = "<?= base_url('Billing/Spam/export_excel') ?>?tahun=" + $('#filterTahun').val();
     });

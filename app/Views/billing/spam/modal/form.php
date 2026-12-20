@@ -97,10 +97,55 @@ $isEdit = ! empty($row['id']);
         text-transform: uppercase;
         letter-spacing: .03em;
     }
-    #form-insert .form-control, #form-insert .form-select {
+    /* Samakan ukuran input & select (termasuk input-group): 13px, tinggi 32px. */
+    #form-insert .form-control,
+    #form-insert .form-control-sm,
+    #form-insert .form-select,
+    #form-insert .form-select-sm {
+        font-size: 13px !important;
+        padding: 5px 10px !important;
+        min-height: 32px !important;
+        height: 32px;
+        line-height: 1.4;
+        border-radius: 6px;
+        color: #334155;
+    }
+    #form-insert .form-select,
+    #form-insert .form-select-sm {
+        padding-right: 32px !important;
+        background-position: right 10px center;
+        background-size: 14px 10px;
+        cursor: pointer;
+    }
+    #form-insert .input-group-sm > .form-control,
+    #form-insert .input-group-sm > .input-group-text {
+        font-size: 13px !important;
+        padding: 5px 8px !important;
+        min-height: 32px !important;
+        height: 32px;
+        border-radius: 6px;
+    }
+    #form-insert .input-group-sm > .form-control:not(:last-child),
+    #form-insert .input-group-sm > .input-group-text:not(:last-child) {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    #form-insert .input-group-sm > .input-group-text:last-child,
+    #form-insert .input-group-sm > .form-control:last-child {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+    #form-insert .input-group-sm > .input-group-text {
+        font-weight: 600;
+        letter-spacing: .01em;
+    }
+    #form-insert select.form-select-sm option {
+        padding: 6px 10px;
         font-size: 13px;
     }
     #form-insert textarea.form-control {
+        height: auto !important;
+        min-height: 60px !important;
         resize: vertical;
         min-height: 60px;
     }

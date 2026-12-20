@@ -161,6 +161,7 @@ if (!function_exists('sistem_prefix_admin')) {
             'billing/tagihan', // terbit rekening & cek no rek: kantor/admin
             'billing/catat-meter', // verifikasi = terbit rekening, ikut admin
             'billing/system', // pemantauan penagihan: ikut admin
+            'billing/spam', // data teknis SPAM: master, ikut admin
             'master/pelanggan',
             'master/pasang-meter',
             'master/set-kelompok-tarif',
@@ -608,6 +609,7 @@ if (!function_exists('sistem_menu')) {
                             ['label' => 'Kelurahan', 'url' => 'billing/master/kelurahan', 'icon' => 'ti ti-map-pin', 'prefix' => 'billing/master/kelurahan'],
                         ],
                     ],
+                    ['label' => 'Data Teknis SPAM', 'url' => 'billing/spam', 'icon' => 'ti ti-building-factory-2', 'prefix' => 'billing/spam'],
                 ],
             ],
             [

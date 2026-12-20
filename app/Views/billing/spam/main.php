@@ -1,0 +1,353 @@
+<?= $this->extend('layouts/main_billing') ?>
+<?= $this->section('content') ?>
+
+<div class="card border border-dark">
+    <div class="card-body p-4">
+        <div class="row align-items-end mb-3">
+            <div class="col-lg-6">
+                <h5 class="card-title fw-semibold mb-0"><?= esc($title) ?></h5>
+                <div class="fs-2 text-muted">Keberfungsian SPAM Kabupaten Gorontalo Utara</div>
+            </div>
+            <div class="col-lg-3">
+                <label class="form-label mb-1">Tahun</label>
+                <select id="filterTahun" class="form-select form-select-sm">
+                    <?php foreach ($tahun as $th): ?>
+                        <option value="<?= (int) $th ?>" <?= (int) $th === (int) date('Y') ? 'selected' : '' ?>><?= (int) $th ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-lg-3 text-end">
+                <button type="button" class="btn btn-sm btn-danger" id="exportPdf">
+                    <i class="fa fa-file-pdf"></i> PDF
+                </button>
+                <button type="button" class="btn btn-sm btn-primary" id="btnAdd">
+                    <i class="fa fa-plus-circle"></i> Tambah
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive" style="max-height:70vh;overflow:auto;">
+            <table id="table-spam" class="table table-sm table-hover table-bordered border-dark text-nowrap mb-0 align-middle w-100">
+                <thead class="text-black fs-2">
+                    <tr class="text-center">
+                        <th rowspan="2" class="align-middle">No</th>
+                        <th rowspan="2" class="align-middle">Nama SPAM</th>
+                        <th rowspan="2" class="align-middle">Titik Koordinat</th>
+                        <th rowspan="2" class="align-middle">Est. Jarak Ibukota Prov.</th>
+                        <th rowspan="2" class="align-middle">Dibangun Oleh</th>
+                        <th rowspan="2" class="align-middle">Tahun Dibangun SPAM</th>
+                        <th rowspan="2" class="align-middle">Lokasi SPAM</th>
+                        <th rowspan="2" class="align-middle">Wilayah Pelayanan</th>
+                        <th colspan="2" class="align-middle">Jumlah Penduduk (jiwa)</th>
+                        <th colspan="3" class="align-middle">Unit Air Baku</th>
+                        <th colspan="5" class="align-middle">Kapasitas IPA (L/det)</th>
+                        <th colspan="2" class="align-middle">Volume Air Terjual</th>
+                        <th rowspan="2" class="align-middle">Idle Capacity (L/det)</th>
+                        <th rowspan="2" class="align-middle">Sistem Pengaliran</th>
+                        <th rowspan="2" class="align-middle">% NRW</th>
+                        <th rowspan="2" class="align-middle">% NRW (distribusi - vol terjual) / distribusi</th>
+                        <th colspan="3" class="align-middle">Pelayanan Unit SR</th>
+                        <th rowspan="2" class="align-middle">Lembaga Pengelola</th>
+                        <th rowspan="2" class="align-middle">Status Keberfungsian</th>
+                        <th rowspan="2" class="align-middle">Keterangan</th>
+                        <th rowspan="2" class="align-middle">#</th>
+                    </tr>
+                    <tr class="text-center">
+                        <th>Adm.</th>
+                        <th>Teknis</th>
+                        <th>Nama Sumber</th>
+                        <th>Tahun Dibangun</th>
+                        <th>Kapasitas Pengambilan (L/det)</th>
+                        <th>Terpasang</th>
+                        <th>Produksi</th>
+                        <th>Distribusi</th>
+                        <th>Distribusi (m3/tahun)</th>
+                        <th>Distribusi (L/det)</th>
+                        <th>m3/thn</th>
+                        <th>L/det</th>
+                        <th>Total</th>
+                        <th>Aktif</th>
+                        <th>Terpasang</th>
+                    </tr>
+                </thead>
+                <tbody class="text-black fs-2"></tbody>
+                <tfoot class="text-black fs-2 fw-semibold"></tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="modal-place"></div>
+
+<?= $this->endSection() ?>
+
+<?= $this->section('script') ?>
+<script>
+    const fmt = (v, d = 2) => (v === null || v === undefined || v === '') ? '-' : Number(v).toLocaleString('id-ID', {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d
+    });
+    const int = (v) => (v === null || v === undefined || v === '') ? '-' : Number(v).toLocaleString('id-ID');
+
+    const kolom = [{
+            data: 'no',
+            class: 'text-center',
+            searchable: false
+        },
+        {
+            data: 'nama_spam',
+            render: (d) => '<span class="fw-semibold">' + (d ?? '') + '</span>'
+        },
+        {
+            data: 'titik_koordinat'
+        },
+        {
+            data: 'est_jarak_ibukota_prov',
+            class: 'text-center'
+        },
+        {
+            data: 'dibangun_oleh',
+            class: 'text-center'
+        },
+        {
+            data: 'tahun_dibangun_spam',
+            class: 'text-center'
+        },
+        {
+            data: 'lokasi_spam'
+        },
+        {
+            data: 'wilayah_pelayanan',
+            class: 'text-wrap',
+            width: '180px'
+        },
+        {
+            data: 'jumlah_penduduk_jiwa_adm',
+            class: 'text-end',
+            render: (d) => int(d)
+        },
+        {
+            data: 'jumlah_penduduk_jiwa_teknis',
+            class: 'text-end',
+            render: (d) => int(d)
+        },
+        {
+            data: 'unit_air_baku_nama_sumber'
+        },
+        {
+            data: 'unit_air_baku_tahun_dibangun',
+            class: 'text-center'
+        },
+        {
+            data: 'unit_air_baku_kapasitas_pengambilan_l_det',
+            class: 'text-end',
+            render: (d) => fmt(d)
+        },
+        {
+            data: 'kapasitas_ipa_l_det_terpasang',
+            class: 'text-end',
+            render: (d) => fmt(d)
+        },
+        {
+            data: 'kapasitas_ipa_l_det_produksi',
+            class: 'text-end',
+            render: (d) => fmt(d)
+        },
+        {
+            data: 'kapasitas_ipa_l_det_distribusi',
+            class: 'text-end',
+            render: (d) => fmt(d)
+        },
+        {
+            data: 'kapasitas_ipa_l_det_distribusi_m3_tahun',
+            class: 'text-end',
+            render: (d) => int(d)
+        },
+        {
+            data: 'kapasitas_ipa_l_det_distribusi_l_det',
+            class: 'text-end',
+            render: (d) => fmt(d, 4)
+        },
+        {
+            data: 'volume_air_terjual_m3_thn',
+            class: 'text-end',
+            render: (d) => int(d)
+        },
+        {
+            data: 'volume_air_terjual_l_det',
+            class: 'text-end',
+            render: (d) => fmt(d, 4)
+        },
+        {
+            data: 'idle_capacity_l_det',
+            class: 'text-end',
+            render: (d) => fmt(d, 4)
+        },
+        {
+            data: 'sistem_pengaliran'
+        },
+        {
+            data: 'nrw',
+            class: 'text-end',
+            render: (d) => (d === null || d === undefined) ? '-' : (Number(d) * 100).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'
+        },
+        {
+            data: 'nrw_distribusi_vol_terjual_distribusi',
+            class: 'text-end',
+            render: (d) => (d === null || d === undefined) ? '-' : (Number(d) * 100).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'
+        },
+        {
+            data: 'pelayanan_unit_sr',
+            class: 'text-end',
+            render: (d) => int(d)
+        },
+        {
+            data: 'pelayanan_unit_sr_aktif',
+            class: 'text-end',
+            render: (d) => int(d)
+        },
+        {
+            data: 'pelayanan_unit_sr_terpasang',
+            class: 'text-end',
+            render: (d) => int(d)
+        },
+        {
+            data: 'lembaga_pengelola'
+        },
+        {
+            data: 'status_keberfungsian',
+            render: (d) => {
+                const warna = d === 'Berfungsi' ? 'bg-success' : 'bg-danger';
+                return d ? '<span class="badge ' + warna + ' rounded">' + d + '</span>' : '-';
+            }
+        },
+        {
+            data: 'keterangan',
+            class: 'text-wrap',
+            width: '160px'
+        },
+        {
+            data: 'action',
+            class: 'text-center',
+            orderable: false,
+            searchable: false
+        },
+    ];
+
+    const table = $('#table-spam').DataTable({
+        processing: true,
+        serverSide: true,
+        scrollX: true,
+        order: [],
+        ajax: {
+            url: "<?= base_url('Billing/Spam/data') ?>",
+            type: "post",
+            data: function(d) {
+                d.tahun = $('#filterTahun').val();
+            }
+        },
+        columns: kolom,
+        drawCallback: function() {
+            const api = this.api();
+            const $tf = $('#table-spam tfoot');
+            if (!$tf.find('tr').length) {
+                $tf.html('<tr>' + Array(31).fill('<td></td>').join('') + '</tr>');
+            }
+            $.getJSON("<?= base_url('Billing/Spam/ringkasan') ?>", { tahun: $('#filterTahun').val() }, function(t) {
+                const cells = $tf.find('td');
+                cells.eq(0).text('TOTAL');
+                cells.eq(8).addClass('text-end').text(int(t.jumlah_penduduk_jiwa_adm));
+                cells.eq(9).addClass('text-end').text(int(t.jumlah_penduduk_jiwa_teknis));
+                cells.eq(12).addClass('text-end').text(fmt(t.unit_air_baku_kapasitas_pengambilan_l_det));
+                cells.eq(13).addClass('text-end').text(fmt(t.kapasitas_ipa_l_det_terpasang));
+                cells.eq(14).addClass('text-end').text(fmt(t.kapasitas_ipa_l_det_produksi));
+                cells.eq(15).addClass('text-end').text(fmt(t.kapasitas_ipa_l_det_distribusi));
+                cells.eq(16).addClass('text-end').text(int(t.kapasitas_ipa_l_det_distribusi_m3_tahun));
+                cells.eq(17).addClass('text-end').text(fmt(t.kapasitas_ipa_l_det_distribusi_l_det, 4));
+                cells.eq(18).addClass('text-end').text(int(t.volume_air_terjual_m3_thn));
+                cells.eq(19).addClass('text-end').text(fmt(t.volume_air_terjual_l_det, 4));
+                cells.eq(20).addClass('text-end').text(fmt(t.idle_capacity_l_det, 4));
+                cells.eq(22).addClass('text-end').text(t.nrw === null ? '-' : (Number(t.nrw) * 100).toFixed(2) + '%');
+                cells.eq(23).addClass('text-end').text(t.nrw_distribusi_vol_terjual_distribusi === null ? '-' : (Number(t.nrw_distribusi_vol_terjual_distribusi) * 100).toFixed(2) + '%');
+                cells.eq(24).addClass('text-end').text(int(t.pelayanan_unit_sr));
+                cells.eq(25).addClass('text-end').text(int(t.pelayanan_unit_sr_aktif));
+                cells.eq(26).addClass('text-end').text(int(t.pelayanan_unit_sr_terpasang));
+            });
+        }
+    });
+
+    $('#filterTahun').change(function() {
+        table.ajax.reload();
+    });
+
+    $('#btnAdd').click(function() {
+        $.ajax({
+            type: "get",
+            url: "<?= base_url('Billing/Spam/new') ?>",
+            dataType: "json",
+            success: function(response) {
+                $('.modal-place').html("").html(response.html);
+                $('.modal-place #modal').modal('show');
+            }
+        });
+    });
+
+    function edit(id) {
+        $.ajax({
+            type: "get",
+            url: "<?= base_url('Billing/Spam/edit') ?>",
+            data: { id: id },
+            dataType: "json",
+            success: function(response) {
+                $('.modal-place').html("").html(response.html);
+                $('.modal-place #modal').modal('show');
+            }
+        });
+    }
+
+    function hapus(id) {
+        Swal.fire({
+            title: 'Apakah anda yakin?',
+            text: "Anda tidak akan bisa mengembalikan data ini!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Ya, Hapus!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    type: "POST",
+                    url: "<?= base_url('Billing/Spam/master') ?>",
+                    data: { ID: id },
+                    dataType: "json",
+                    success: function(response) {
+                        if (response.status == 'success') {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Berhasil',
+                                text: response.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => table.ajax.reload());
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    $('#exportPdf').click(function(e) {
+        e.preventDefault();
+        $.ajax({
+            type: "get",
+            url: "<?= base_url('Billing/Spam/modal_export_pdf') ?>",
+            dataType: "json",
+            success: function(response) {
+                $('.modal-place').html("").html(response.html);
+                $('.modal-place #modal').modal('show');
+            }
+        });
+    });
+</script>
+<?= $this->endSection() ?>

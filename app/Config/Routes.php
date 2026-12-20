@@ -44,6 +44,9 @@ $routes->get('/billing/catat-meter', 'Billing\CatatMeter::index');
 // dashboard pemantauan penagihan & BMS
 $routes->get('/billing/system', 'Billing\BillingSystem::index');
 
+// data teknis SPAM per tahun
+$routes->get('/billing/spam', 'Billing\Spam::index');
+
 // master billing
 $routes->get('/billing/master/set-kelompok-tarif', 'Master\SetKelompokTarif::index');
 $routes->get('/billing/master/set-jenis-pelanggan', 'Master\SetJenisPelanggan::index');

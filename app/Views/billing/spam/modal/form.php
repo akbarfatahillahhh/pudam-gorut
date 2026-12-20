@@ -218,7 +218,7 @@ $isEdit = ! empty($row['id']);
     <div class="tab-pane fade show active spam-pane" id="tab-lokasi" role="tabpanel">
         <div class="spam-section-title"><i class="fa fa-map-marker-alt"></i> Lokasi</div>
         <div class="row g-2 mb-3">
-            <div class="col-lg-2">
+            <div class="col-lg-3">
                 <label class="form-label spam-label">Kecamatan</label>
                 <select name="id_kec" id="id_kec" class="form-select form-select-sm">
                     <option value="">[ Pilih Kecamatan ]</option>
@@ -236,7 +236,7 @@ $isEdit = ! empty($row['id']);
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-lg-7">
+            <div class="col-lg-6">
                 <label class="form-label spam-label">Lokasi SPAM</label>
                 <input type="text" name="lokasi_spam" class="form-control form-control-sm" value="<?= esc($v('lokasi_spam')) ?>" placeholder="Contoh: DESA TOLONGIO KEC. ANGGREK">
             </div>

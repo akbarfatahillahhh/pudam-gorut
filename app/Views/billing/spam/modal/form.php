@@ -20,7 +20,7 @@ $isEdit = ! empty($row['id']);
     </div>
     <div class="col-lg-1">
         <label class="form-label mb-1">No</label>
-        <input type="number" name="no" class="form-control form-control-sm" value="<?= esc($v('no', 0)) ?>">
+        <input type="text" class="form-control form-control-sm" value="<?= $isEdit ? (int) $v('no') : 'Otomatis' ?>" disabled>
     </div>
     <div class="col-lg-5">
         <label class="form-label mb-1">Nama SPAM *</label>

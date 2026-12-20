@@ -281,7 +281,8 @@ class Spam extends BaseController
 
         $data = [];
         foreach (self::KOLOM_INPUT as $kolom) {
-            if (! array_key_exists($kolom, $post)) {
+            // Nomor urut selalu otomatis (lihat di bawah).
+            if ($kolom === 'no' || ! array_key_exists($kolom, $post)) {
                 continue;
             }
             $nilai = $post[$kolom];
@@ -295,7 +296,6 @@ class Spam extends BaseController
         }
 
         $data['tahun'] = (int) ($data['tahun'] ?? date('Y'));
-        $data['no']    = (int) ($data['no'] ?? 0);
 
         // Kolom turunan (rumus Excel).
         $q = $data['kapasitas_ipa_l_det_distribusi'] ?? null;
@@ -315,24 +315,18 @@ class Spam extends BaseController
 
         $id = isset($post['ID']) ? (int) $post['ID'] : null;
 
-        // Cegah duplikat (tahun, no).
-        $dup = $this->db->table('m_spam')
-            ->where('tahun', $data['tahun'])
-            ->where('no', $data['no']);
         if ($id) {
-            $dup->where('id !=', $id);
-        }
-        if ($dup->countAllResults() > 0) {
-            return $this->response->setJSON([
-                'status'  => 'error',
-                'message' => 'Nomor urut ' . $data['no'] . ' untuk tahun ' . $data['tahun'] . ' sudah dipakai',
-            ]);
-        }
-
-        if ($id) {
+            // No tidak diubah saat edit; tahun boleh dipindah (no tetap).
             $this->db->table('m_spam')->where('id', $id)->update($data);
             $msg = 'Data berhasil diperbarui';
         } else {
+            // No otomatis: nomor terbesar tahun itu + 1.
+            $max = $this->db->table('m_spam')
+                ->selectMax('no')
+                ->where('tahun', $data['tahun'])
+                ->get()
+                ->getRow();
+            $data['no']         = ((int) ($max->no ?? 0)) + 1;
             $data['created_at'] = date('Y-m-d H:i:s');
             $this->db->table('m_spam')->insert($data);
             $msg = 'Data berhasil disimpan';

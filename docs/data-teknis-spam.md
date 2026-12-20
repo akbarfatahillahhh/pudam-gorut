@@ -123,6 +123,8 @@ Total di tabel/PDF memakai aturan Excel: SUM untuk kolom angka, AVERAGE
 - Menu: grup **Data Master** (admin-only) -> *Data Teknis SPAM*.
   `'billing/spam'` didaftarkan di `sistem_prefix_admin()`; sistemnya ikut
   prefix `'billing'` di `sistem_peta_prefix()`. Non-admin ditolak 307.
+- Kolom `no` otomatis: saat tambah = nomor terbesar tahun itu + 1 (field
+  di form read-only; saat edit tidak berubah).
 - Fitur: filter tahun, tabel 31 kolom mirip Excel + baris TOTAL, modal
   tambah/edit (kecamatan -> kelurahan terfilter), hapus, export PDF A3
   landscape via mPDF (`WRITEPATH . 'mpdf_temp'`).

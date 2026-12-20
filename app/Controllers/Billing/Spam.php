@@ -57,6 +57,14 @@ class Spam extends BaseController
         'keterangan',
     ];
 
+    /** Kolom turunan (dihitung, bukan dari form). */
+    private const KOLOM_TURUNAN = [
+        'kapasitas_ipa_l_det_distribusi_l_det',
+        'volume_air_terjual_l_det',
+        'idle_capacity_l_det',
+        'nrw_distribusi_vol_terjual_distribusi',
+    ];
+
     /** Kolom numerik yang boleh NULL (string kosong -> NULL). */
     private const KOLOM_NUMERIK = [
         'tahun_dibangun_spam',
@@ -128,11 +136,16 @@ class Spam extends BaseController
     {
         $tahun = (int) ($this->request->getVar('tahun') ?: date('Y'));
 
-        // Alias tabel tidak dipakai: Hermawan\DataTables membaca nama
-        // tabel dari builder untuk SHOW COLUMNS, dan alias 'm_spam s'
-        // membuatnya membaca tabel 's'.
+        // Kolom ditulis satu per satu: Hermawan\DataTables salah mengurai
+        // select 'tabel.*' (hanya kolom terakhir yang didaftarkan), dan
+        // alias tabel 'm_spam s' membuatnya membaca tabel 's'.
+        $kolom = array_merge(['id'], self::KOLOM_INPUT, self::KOLOM_TURUNAN);
+        $select = array_map(static fn ($k) => 'm_spam.' . $k, $kolom);
+        $select[] = 't_kecamatan.kecamatan AS kecamatan';
+        $select[] = 't_kelurahan.kelurahan AS kelurahan';
+
         $builder = $this->db->table('m_spam')
-            ->select('m_spam.*, t_kecamatan.kecamatan AS kecamatan, t_kelurahan.kelurahan AS kelurahan')
+            ->select(implode(', ', $select))
             ->join('t_kecamatan', 't_kecamatan.id_kec = m_spam.id_kec', 'left')
             ->join('t_kelurahan', 't_kelurahan.id_kelurahan = m_spam.id_kelurahan', 'left')
             ->where('m_spam.tahun', $tahun)

@@ -130,7 +130,10 @@ Total di tabel/PDF memakai aturan Excel: SUM untuk kolom angka, AVERAGE
 ## 6. Hasil uji 2026-12-21
 
 - `podman exec pudam-ekas-app php -l` semua file baru: OK.
-- Login `admin01`: `/billing/spam` 200; `/Billing/Spam/data` 12 baris;
+- Login `admin01`: `/billing/spam` 200; `/Billing/Spam/data` 12 baris
+  (select kolom ditulis eksplisit: Hermawan\DataTables salah urai
+  `m_spam.*` — hanya kolom terakhir terbaca — dan alias tabel `m_spam s`
+  membuatnya membaca tabel `s`);
   `/Billing/Spam/ringkasan?tahun=2026` cocok dengan total JSON
   (penduduk teknis 10567, IPA produksi 62, vol terjual 836116, NRW 32.80%,
   NRW distribusi 31.07%, SR aktif 5958).

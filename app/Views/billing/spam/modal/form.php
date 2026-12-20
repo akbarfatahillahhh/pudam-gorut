@@ -170,11 +170,7 @@ $isEdit = ! empty($row['id']);
                 <?php endforeach; ?>
             </select>
         </div>
-        <div class="col-lg-1">
-            <label class="form-label spam-label">No</label>
-            <input type="text" class="form-control form-control-sm text-center" value="<?= $isEdit ? (int) $v('no') : 'Auto' ?>" disabled title="Nomor otomatis">
-        </div>
-        <div class="col-lg-5">
+        <div class="col-lg-6">
             <label class="form-label spam-label">Nama SPAM <span class="text-danger">*</span></label>
             <input type="text" name="nama_spam" id="spamNama" class="form-control form-control-sm" value="<?= esc($v('nama_spam')) ?>" placeholder="Contoh: SPAM TOLONGIO" required autocomplete="off">
         </div>

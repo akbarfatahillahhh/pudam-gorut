@@ -440,9 +440,9 @@
     aturTinggiHeader();
     $(window).on('resize', aturTinggiHeader);
 
-    // Filter tahun: pill untuk tahun aktif + MAKS_PILL tahun terbaru,
+    // Filter tahun: pill untuk tahun aktif + tahun terbaru (maks MAKS_PILL),
     // sisanya masuk dropdown "Lainnya" agar toolbar tidak memanjang.
-    const MAKS_PILL = 4;
+    const MAKS_PILL = 2;
     let spamYears = ($('#spamYearData').text() || '').split(',')
         .map(function(x) { return parseInt(x, 10); })
         .filter(function(x) { return !isNaN(x); });

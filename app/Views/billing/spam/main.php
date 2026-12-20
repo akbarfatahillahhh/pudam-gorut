@@ -26,6 +26,26 @@
                 border: 1px solid #e2e8f0;
                 border-radius: 8px;
                 padding: 4px 6px 4px 10px;
+                flex-wrap: wrap;
+            }
+            .spam-year-pills {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+            }
+            .spam-year-more.dropdown-toggle::after {
+                margin-left: 4px;
+                vertical-align: middle;
+            }
+            #spamYearMenu .dropdown-item {
+                font-size: 12.5px;
+                font-weight: 600;
+                padding: 5px 12px;
+            }
+            #spamYearMenu .dropdown-item.active,
+            #spamYearMenu .dropdown-item:active {
+                background: var(--primary, #4b67ff);
+                color: #fff;
             }
             .spam-year-box > label {
                 font-size: 11px;
@@ -74,9 +94,12 @@
                 <div class="spam-year-box" role="group" aria-label="Filter tahun">
                     <label><i class="fa fa-calendar-alt"></i> Tahun</label>
                     <input type="hidden" id="filterTahun" value="<?= (int) date('Y') ?>">
-                    <?php foreach ($tahun as $th): ?>
-                        <button type="button" class="spam-year-btn <?= (int) $th === (int) date('Y') ? 'active' : '' ?>" data-tahun="<?= (int) $th ?>"><?= (int) $th ?></button>
-                    <?php endforeach; ?>
+                    <div class="spam-year-pills" id="spamYearPills"></div>
+                    <div class="dropdown d-none" id="spamYearMoreWrap">
+                        <button type="button" class="spam-year-btn spam-year-more dropdown-toggle" id="spamYearMore" data-bs-toggle="dropdown" aria-expanded="false">Lainnya</button>
+                        <ul class="dropdown-menu dropdown-menu-end" id="spamYearMenu"></ul>
+                    </div>
+                    <span id="spamYearData" class="d-none"><?= implode(',', array_map('intval', $tahun)) ?></span>
                 </div>
                 <div class="btn-group spam-actions" role="group">
                     <button type="button" class="btn btn-sm btn-outline-danger" id="exportPdf">
@@ -417,34 +440,60 @@
     aturTinggiHeader();
     $(window).on('resize', aturTinggiHeader);
 
+    // Filter tahun: pill untuk tahun aktif + MAKS_PILL tahun terbaru,
+    // sisanya masuk dropdown "Lainnya" agar toolbar tidak memanjang.
+    const MAKS_PILL = 4;
+    let spamYears = ($('#spamYearData').text() || '').split(',')
+        .map(function(x) { return parseInt(x, 10); })
+        .filter(function(x) { return !isNaN(x); });
+
+    function renderTahun() {
+        const aktif = parseInt($('#filterTahun').val(), 10);
+        if (spamYears.indexOf(aktif) === -1) spamYears.push(aktif);
+        spamYears = Array.from(new Set(spamYears)).sort(function(a, b) { return b - a; });
+
+        const pills = [aktif];
+        for (let i = 0; i < spamYears.length && pills.length < MAKS_PILL; i++) {
+            if (pills.indexOf(spamYears[i]) === -1) pills.push(spamYears[i]);
+        }
+        pills.sort(function(a, b) { return b - a; });
+        const sisa = spamYears.filter(function(th) { return pills.indexOf(th) === -1; });
+
+        const $pills = $('#spamYearPills').empty();
+        pills.forEach(function(th) {
+            $pills.append($('<button type="button" class="spam-year-btn"></button>')
+                .toggleClass('active', th === aktif)
+                .attr('data-tahun', th).data('tahun', th).text(th));
+        });
+
+        const $menu = $('#spamYearMenu').empty();
+        sisa.forEach(function(th) {
+            $menu.append($('<li></li>').append(
+                $('<button type="button" class="dropdown-item"></button>')
+                    .attr('data-tahun', th).data('tahun', th).text(th)
+            ));
+        });
+        $('#spamYearMore').text('Lainnya (' + sisa.length + ')');
+        $('#spamYearMoreWrap').toggleClass('d-none', sisa.length === 0);
+    }
+
     function pilihTahun(th) {
         th = parseInt(th, 10);
-        let $btn = $('.spam-year-btn[data-tahun="' + th + '"]');
-        if (!$btn.length) {
-            $btn = $('<button type="button" class="spam-year-btn"></button>')
-                .attr('data-tahun', th).data('tahun', th).text(th);
-            // sisipkan berurutan menurun
-            let $setelah = null;
-            $('.spam-year-btn').each(function() {
-                if (parseInt($(this).data('tahun'), 10) < th) {
-                    $setelah = $(this);
-                    return false;
-                }
-            });
-            if ($setelah) $btn.insertBefore($setelah);
-            else $btn.appendTo('.spam-year-box');
-        }
-        $('.spam-year-btn').removeClass('active');
-        $btn.addClass('active');
-        const berubah = $('#filterTahun').val() != th;
+        const berubah = parseInt($('#filterTahun').val(), 10) !== th;
         $('#filterTahun').val(th);
+        renderTahun();
         if (berubah) $('#filterTahun').trigger('change');
     }
 
-    $('.spam-year-btn').click(function() {
+    $(document).on('click', '#spamYearPills .spam-year-btn', function() {
         if ($(this).hasClass('active')) return;
         pilihTahun($(this).data('tahun'));
     });
+    $(document).on('click', '#spamYearMenu .dropdown-item', function() {
+        pilihTahun($(this).data('tahun'));
+    });
+
+    renderTahun();
 
     $('#filterTahun').change(function() {
         table.ajax.reload();

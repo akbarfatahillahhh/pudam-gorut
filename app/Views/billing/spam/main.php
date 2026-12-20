@@ -3,29 +3,92 @@
 
 <div class="card border border-dark">
     <div class="card-body p-4">
-        <div class="row align-items-end mb-3">
-            <div class="col-lg-6">
+        <style>
+            .spam-toolbar {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 14px;
+            }
+            .spam-toolbar-right {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 10px;
+            }
+            .spam-year-box {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                padding: 4px 6px 4px 10px;
+            }
+            .spam-year-box > label {
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: .03em;
+                text-transform: uppercase;
+                color: #64748b;
+                margin: 0 2px 0 0;
+                white-space: nowrap;
+            }
+            .spam-year-btn {
+                border: 1px solid transparent;
+                background: transparent;
+                color: #475569;
+                font-size: 12.5px;
+                font-weight: 600;
+                padding: 4px 12px;
+                border-radius: 6px;
+                line-height: 1.4;
+                transition: all .15s ease;
+                cursor: pointer;
+            }
+            .spam-year-btn:hover {
+                background: #e2e8f0;
+                color: #0f172a;
+            }
+            .spam-year-btn.active {
+                background: var(--primary, #4b67ff);
+                color: #fff;
+                box-shadow: 0 2px 6px rgba(75, 103, 255, .3);
+            }
+            .spam-actions .btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                font-weight: 600;
+            }
+        </style>
+
+        <div class="spam-toolbar">
+            <div>
                 <h5 class="card-title fw-semibold mb-0"><?= esc($title) ?></h5>
                 <div class="fs-2 text-muted">Keberfungsian SPAM Kabupaten Gorontalo Utara</div>
             </div>
-            <div class="col-lg-3">
-                <label class="form-label mb-1">Tahun</label>
-                <select id="filterTahun" class="form-select form-select-sm">
+            <div class="spam-toolbar-right">
+                <div class="spam-year-box" role="group" aria-label="Filter tahun">
+                    <label><i class="fa fa-calendar-alt"></i> Tahun</label>
+                    <input type="hidden" id="filterTahun" value="<?= (int) date('Y') ?>">
                     <?php foreach ($tahun as $th): ?>
-                        <option value="<?= (int) $th ?>" <?= (int) $th === (int) date('Y') ? 'selected' : '' ?>><?= (int) $th ?></option>
+                        <button type="button" class="spam-year-btn <?= (int) $th === (int) date('Y') ? 'active' : '' ?>" data-tahun="<?= (int) $th ?>"><?= (int) $th ?></button>
                     <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="col-lg-3 text-end">
-                <button type="button" class="btn btn-sm btn-danger" id="exportPdf">
-                    <i class="fa fa-file-pdf"></i> PDF
-                </button>
-                <button type="button" class="btn btn-sm btn-success" id="btnExportExcel">
-                    <i class="fa fa-file-excel"></i> Excel
-                </button>
-                <button type="button" class="btn btn-sm btn-primary" id="btnAdd">
-                    <i class="fa fa-plus-circle"></i> Tambah
-                </button>
+                </div>
+                <div class="btn-group spam-actions" role="group">
+                    <button type="button" class="btn btn-sm btn-outline-danger" id="exportPdf">
+                        <i class="fa fa-file-pdf"></i> PDF
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-success" id="btnExportExcel">
+                        <i class="fa fa-file-excel"></i> Excel
+                    </button>
+                    <button type="button" class="btn btn-sm btn-primary" id="btnAdd">
+                        <i class="fa fa-plus-circle"></i> Tambah
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -353,6 +416,14 @@
     }
     aturTinggiHeader();
     $(window).on('resize', aturTinggiHeader);
+
+    $('.spam-year-btn').click(function() {
+        const th = $(this).data('tahun');
+        if ($(this).hasClass('active')) return;
+        $('.spam-year-btn').removeClass('active');
+        $(this).addClass('active');
+        $('#filterTahun').val(th).trigger('change');
+    });
 
     $('#filterTahun').change(function() {
         table.ajax.reload();

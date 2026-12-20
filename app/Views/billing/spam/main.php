@@ -122,7 +122,7 @@
         const s = String(teks).trim();
         const utm = s.match(/^(\d{1,2})\s*([A-Z])\s+([\d.]+)\s*E\s+([\d.]+)\s*([NS])$/i);
         if (utm) {
-            const [lat, lon] = utmKeLatLon(parseInt(utm[1], 10), parseFloat(utm[3]), parseFloat(utm[4]), utm[2].toUpperCase());
+            const [lat, lon] = utmKeLatLon(parseInt(utm[1], 10), parseFloat(utm[3]), parseFloat(utm[4]), utm[5].toUpperCase());
             return 'https://www.google.com/maps?q=' + lat.toFixed(6) + ',' + lon.toFixed(6);
         }
         const latlon = s.match(/^(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)$/);

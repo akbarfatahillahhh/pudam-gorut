@@ -30,22 +30,26 @@
         </div>
 
         <style>
-            /* scrollX DataTables menyalin thead ke scrollHead & scrollBody.
-               Sembunyikan salinan di body; scrollHead dibuat sticky. */
-            #table-spam_wrapper .dataTables_scrollHead {
+            /* Satu tabel saja (tanpa scrollX): header sticky 2 baris.
+               Baris ke-2 turun sebesar tinggi baris pertama (di-set via JS). */
+            .table-responsive.spam-scroll {
+                position: relative;
+                max-height: 70vh;
+                overflow: auto;
+            }
+            #table-spam thead th {
                 position: sticky;
+                z-index: 2;
+                background-color: #f8fafc !important;
+            }
+            #table-spam thead tr:first-child th {
                 top: 0;
-                z-index: 3;
-                background: #fff;
             }
-            #table-spam_wrapper .dataTables_scrollBody > table > thead {
-                display: none;
-            }
-            #table-spam_wrapper .dataTables_scrollBody thead {
-                display: none;
+            #table-spam thead tr:nth-child(2) th {
+                top: var(--spam-head-top, 0px);
             }
         </style>
-        <div class="table-responsive" style="max-height:70vh;overflow:auto;">
+        <div class="table-responsive spam-scroll">
             <table id="table-spam" class="table table-sm table-hover table-bordered border-dark text-nowrap mb-0 align-middle w-100">
                 <thead class="text-black fs-2">
                     <tr class="text-center">
@@ -302,7 +306,7 @@
     const table = $('#table-spam').DataTable({
         processing: true,
         serverSide: true,
-        scrollX: true,
+        autoWidth: false,
         order: [],
         ajax: {
             url: "<?= base_url('Billing/Spam/data') ?>",
@@ -340,6 +344,15 @@
             });
         }
     });
+
+    function aturTinggiHeader() {
+        const baris1 = document.querySelector('#table-spam thead tr');
+        if (baris1) {
+            document.getElementById('table-spam').style.setProperty('--spam-head-top', Math.round(baris1.getBoundingClientRect().height) + 'px');
+        }
+    }
+    aturTinggiHeader();
+    $(window).on('resize', aturTinggiHeader);
 
     $('#filterTahun').change(function() {
         table.ajax.reload();

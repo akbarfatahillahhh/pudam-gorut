@@ -333,7 +333,11 @@ class Spam extends BaseController
             $msg = 'Data berhasil disimpan';
         }
 
-        return $this->response->setJSON(['status' => 'success', 'message' => $msg]);
+        return $this->response->setJSON([
+            'status'  => 'success',
+            'message' => $msg,
+            'tahun'   => (int) $data['tahun'],
+        ]);
     }
 
     public function modal_export_pdf()

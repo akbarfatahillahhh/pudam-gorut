@@ -417,12 +417,33 @@
     aturTinggiHeader();
     $(window).on('resize', aturTinggiHeader);
 
-    $('.spam-year-btn').click(function() {
-        const th = $(this).data('tahun');
-        if ($(this).hasClass('active')) return;
+    function pilihTahun(th) {
+        th = parseInt(th, 10);
+        let $btn = $('.spam-year-btn[data-tahun="' + th + '"]');
+        if (!$btn.length) {
+            $btn = $('<button type="button" class="spam-year-btn"></button>')
+                .attr('data-tahun', th).data('tahun', th).text(th);
+            // sisipkan berurutan menurun
+            let $setelah = null;
+            $('.spam-year-btn').each(function() {
+                if (parseInt($(this).data('tahun'), 10) < th) {
+                    $setelah = $(this);
+                    return false;
+                }
+            });
+            if ($setelah) $btn.insertBefore($setelah);
+            else $btn.appendTo('.spam-year-box');
+        }
         $('.spam-year-btn').removeClass('active');
-        $(this).addClass('active');
-        $('#filterTahun').val(th).trigger('change');
+        $btn.addClass('active');
+        const berubah = $('#filterTahun').val() != th;
+        $('#filterTahun').val(th);
+        if (berubah) $('#filterTahun').trigger('change');
+    }
+
+    $('.spam-year-btn').click(function() {
+        if ($(this).hasClass('active')) return;
+        pilihTahun($(this).data('tahun'));
     });
 
     $('#filterTahun').change(function() {

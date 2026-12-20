@@ -164,11 +164,13 @@ $isEdit = ! empty($row['id']);
     <div class="row g-2 align-items-end">
         <div class="col-lg-2">
             <label class="form-label spam-label">Tahun</label>
-            <select name="tahun" class="form-select form-select-sm">
+            <select name="tahun" id="spamTahun" class="form-select form-select-sm">
                 <?php foreach ($tahun as $th): ?>
                     <option value="<?= (int) $th ?>" <?= (int) $v('tahun', date('Y')) === (int) $th ? 'selected' : '' ?>><?= (int) $th ?></option>
                 <?php endforeach; ?>
+                <option value="__baru">+ Tahun baru...</option>
             </select>
+            <input type="number" id="spamTahunBaru" class="form-control form-control-sm mt-1 d-none" min="2000" max="2100" placeholder="mis. 2027" aria-label="Tahun baru">
         </div>
         <div class="col-lg-4">
             <label class="form-label spam-label">Nama SPAM <span class="text-danger">*</span></label>
@@ -426,6 +428,16 @@ $isEdit = ! empty($row['id']);
 <script>
     (function() {
         const $form = $('#form-insert');
+        const $tahun = $('#spamTahun');
+        const $tahunBaru = $('#spamTahunBaru');
+
+        $tahun.on('change', function() {
+            if ($(this).val() === '__baru') {
+                $tahunBaru.removeClass('d-none').focus();
+            } else {
+                $tahunBaru.addClass('d-none').val('');
+            }
+        });
 
         // --- Kelurahan mengikuti kecamatan ---
         const $kel = $('#id_kelurahan');
@@ -497,13 +509,25 @@ $isEdit = ! empty($row['id']);
             }
             nama.removeClass('is-invalid');
 
+            let kirim = $form.serializeArray();
+            if ($tahun.val() === '__baru') {
+                const th = parseInt($tahunBaru.val(), 10);
+                if (!th || th < 2000 || th > 2100) {
+                    $tahunBaru.addClass('is-invalid').focus();
+                    return;
+                }
+                $tahunBaru.removeClass('is-invalid');
+                kirim = kirim.filter(function(o) { return o.name !== 'tahun'; });
+                kirim.push({ name: 'tahun', value: String(th) });
+            }
+
             const $btn = $form.find('button[type="submit"]');
             $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Menyimpan...');
 
             $.ajax({
                 type: 'POST',
                 url: "<?= base_url('Billing/Spam/master') ?>",
-                data: $form.serialize(),
+                data: $.param(kirim),
                 dataType: 'json',
             }).done(function(response) {
                 if (response.status === 'success') {
@@ -515,7 +539,11 @@ $isEdit = ! empty($row['id']);
                         timer: 1500
                     }).then(function() {
                         $('#modal').modal('hide');
-                        $('#table-spam').DataTable().ajax.reload();
+                        if (response.tahun) {
+                            pilihTahun(response.tahun);
+                        } else {
+                            $('#table-spam').DataTable().ajax.reload();
+                        }
                     });
                 } else {
                     Swal.fire({

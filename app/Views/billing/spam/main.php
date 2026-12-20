@@ -91,6 +91,47 @@
     });
     const int = (v) => (v === null || v === undefined || v === '') ? '-' : Number(v).toLocaleString('id-ID');
 
+    // UTM (zone + E + N) -> lat/lon (WGS84), untuk link Google Maps.
+    const utmKeLatLon = (zona, e, n, hem) => {
+        const a = 6378137.0, f = 1 / 298.257223563, k0 = 0.9996;
+        const e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+        const x = e - 500000.0;
+        const y = (hem === 'S') ? n - 10000000.0 : n;
+        const mu = (y / k0) / (a * (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * Math.pow(e2, 3) / 256));
+        const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+        const p1 = mu + (3 * e1 / 2 - 27 * Math.pow(e1, 3) / 32) * Math.sin(2 * mu)
+            + (21 * e1 * e1 / 16 - 55 * Math.pow(e1, 4) / 32) * Math.sin(4 * mu)
+            + (151 * Math.pow(e1, 3) / 96) * Math.sin(6 * mu)
+            + (1097 * Math.pow(e1, 4) / 512) * Math.sin(8 * mu);
+        const C1 = ep2 * Math.pow(Math.cos(p1), 2), T1 = Math.pow(Math.tan(p1), 2);
+        const N1 = a / Math.sqrt(1 - e2 * Math.pow(Math.sin(p1), 2));
+        const R1 = a * (1 - e2) / Math.pow(1 - e2 * Math.pow(Math.sin(p1), 2), 1.5);
+        const D = x / (N1 * k0);
+        const lat = p1 - (N1 * Math.tan(p1) / R1) * (D * D / 2
+            - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * Math.pow(D, 4) / 24
+            + (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ep2 - 3 * C1 * C1) * Math.pow(D, 6) / 720);
+        const lon0 = ((zona - 1) * 6 - 180 + 3) * Math.PI / 180;
+        const lon = lon0 + (D - (1 + 2 * T1 + C1) * Math.pow(D, 3) / 6
+            + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * Math.pow(D, 5) / 120) / Math.cos(p1);
+        return [lat * 180 / Math.PI, lon * 180 / Math.PI];
+    };
+
+    // "51N 480736.87 E  88650.62 N" -> URL Google Maps; selain format UTM -> null.
+    const mapsUrl = (teks) => {
+        if (!teks) return null;
+        const s = String(teks).trim();
+        const utm = s.match(/^(\d{1,2})\s*([A-Z])\s+([\d.]+)\s*E\s+([\d.]+)\s*([NS])$/i);
+        if (utm) {
+            const [lat, lon] = utmKeLatLon(parseInt(utm[1], 10), parseFloat(utm[3]), parseFloat(utm[4]), utm[2].toUpperCase());
+            return 'https://www.google.com/maps?q=' + lat.toFixed(6) + ',' + lon.toFixed(6);
+        }
+        const latlon = s.match(/^(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)$/);
+        if (latlon) {
+            return 'https://www.google.com/maps?q=' + latlon[1] + ',' + latlon[2];
+        }
+        return null;
+    };
+
     const kolom = [{
             data: 'no',
             class: 'text-center',
@@ -101,7 +142,13 @@
             render: (d) => '<span class="fw-semibold">' + (d ?? '') + '</span>'
         },
         {
-            data: 'titik_koordinat'
+            data: 'titik_koordinat',
+            render: (d, type) => {
+                if (type !== 'display' || !d) return d ?? '';
+                const url = mapsUrl(d);
+                if (!url) return d;
+                return '<a href="' + url + '" target="_blank" rel="noopener" class="text-primary text-decoration-underline" title="Buka di Google Maps">' + d + ' <i class="fa fa-external-link-alt fs-2"></i></a>';
+            }
         },
         {
             data: 'est_jarak_ibukota_prov',

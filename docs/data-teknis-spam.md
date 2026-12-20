@@ -150,5 +150,9 @@ Total di tabel/PDF memakai aturan Excel: SUM untuk kolom angka, AVERAGE
 - `export_excel?tahun=2026` 200 `application/vnd.openxmlformats-*`
   6371 byte; semua XML dalam zip valid, baris 1 judul, 2-3 header, 12
   data, 16 TOTAL (I=90149, J=10567, S=836116, W=0.328, X=0.3107).
+- Kolom Titik Koordinat di tabel: link ke Google Maps. Format asli
+  `51N <E> E <N> N` (UTM zona 51N) dikonversi ke lat/lon WGS84 di JS
+  (`utmKeLatLon`/`mapsUrl`); format `lat,lon` juga didukung; selain itu
+  teks biasa.
 - Login `admin04` (loket, non-admin): `/billing/spam` 307,
   `/Billing/Spam/data` 303 (ditolak).

@@ -29,6 +29,22 @@
             </div>
         </div>
 
+        <style>
+            /* scrollX DataTables menyalin thead ke scrollHead & scrollBody.
+               Sembunyikan salinan di body; scrollHead dibuat sticky. */
+            #table-spam_wrapper .dataTables_scrollHead {
+                position: sticky;
+                top: 0;
+                z-index: 3;
+                background: #fff;
+            }
+            #table-spam_wrapper .dataTables_scrollBody > table > thead {
+                display: none;
+            }
+            #table-spam_wrapper .dataTables_scrollBody thead {
+                display: none;
+            }
+        </style>
         <div class="table-responsive" style="max-height:70vh;overflow:auto;">
             <table id="table-spam" class="table table-sm table-hover table-bordered border-dark text-nowrap mb-0 align-middle w-100">
                 <thead class="text-black fs-2">

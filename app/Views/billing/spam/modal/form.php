@@ -248,7 +248,7 @@ $isEdit = ! empty($row['id']);
                 <label class="form-label spam-label">Est. Jarak Ibukota Prov.</label>
                 <input type="text" name="est_jarak_ibukota_prov" class="form-control form-control-sm" value="<?= esc($v('est_jarak_ibukota_prov')) ?>" placeholder="± 56 Km">
             </div>
-            <div class="col-lg-5">
+            <div class="col-12">
                 <label class="form-label spam-label">Wilayah Pelayanan</label>
                 <textarea name="wilayah_pelayanan" class="form-control form-control-sm" rows="2" placeholder="Daftar desa/kelurahan dilayani"><?= esc($v('wilayah_pelayanan')) ?></textarea>
             </div>

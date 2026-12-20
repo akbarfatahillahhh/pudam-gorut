@@ -3,6 +3,7 @@
 namespace App\Controllers\Billing;
 
 use App\Controllers\BaseController;
+use App\Libraries\XlsxWriter;
 use Hermawan\DataTables\DataTable;
 
 /**
@@ -355,7 +356,7 @@ class Spam extends BaseController
             ->getResultArray();
 
         $html = view('billing/spam/pdf', ['rows' => $rows, 'tahun' => $tahun]);
-        $page = view('pdf/landscape', ['html' => $html]);
+        $page = view('pdf/landscape', ['html' => $html, 'kopCenter' => true]);
 
         $mpdf = new \Mpdf\Mpdf([
             'mode'             => 'utf-8',
@@ -370,5 +371,191 @@ class Spam extends BaseController
         $mpdf->SetTitle('DATA TEKNIS SPAM ' . $tahun);
         $this->response->setHeader('Content-Type', 'application/pdf');
         $mpdf->Output('PDF', 'I');
+    }
+
+    /**
+     * Export Excel (.xlsx) layout mengikuti tabel Excel sumber.
+     */
+    public function export_excel()
+    {
+        $tahun = (int) ($this->request->getVar('tahun') ?: date('Y'));
+
+        $rows = $this->db->table('m_spam')
+            ->where('tahun', $tahun)
+            ->orderBy('no', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        $totalSum = static function (string $key) use ($rows) {
+            $n = 0;
+            foreach ($rows as $r) {
+                if ($r[$key] !== null) {
+                    $n += (float) $r[$key];
+                }
+            }
+            return $n;
+        };
+        $totalAvg = static function (string $key) use ($rows) {
+            $n = 0;
+            $c = 0;
+            foreach ($rows as $r) {
+                if ($r[$key] !== null) {
+                    $n += (float) $r[$key];
+                    $c++;
+                }
+            }
+            return $c > 0 ? $n / $c : null;
+        };
+
+        $xlsx = new XlsxWriter();
+        $sh = $xlsx->addSheet('DATA TEKNIS SPAM ' . $tahun);
+
+        $widths = [4, 26, 24, 14, 12, 9, 30, 36, 10, 10, 22, 9, 12, 10, 10, 10, 14, 12, 14, 12, 12, 12, 8, 14, 9, 10, 10, 20, 16, 24];
+        foreach ($widths as $i => $w) {
+            $xlsx->setWidth($sh, $i, $w);
+        }
+
+        $numCols = 30;
+
+        // Kolom A..AD (30 kolom) mengikuti Excel sumber:
+        // A No, B Nama, C Koordinat, D Jarak, E Dibangun, F Tahun SPAM,
+        // G Lokasi, H Wilayah, I:J Penduduk, K:M Air Baku, N:R IPA,
+        // S:T Vol Terjual, U Idle, V Sistem, W NRW, X NRW distribusi,
+        // Y:AA SR, AB Lembaga, AC Status, AD Keterangan.
+
+        // Baris 1: judul
+        $xlsx->addRow($sh, [['v' => 'DATA TEKNIS KEBERFUNGSIAN SPAM KABUPATEN GORONTALO UTARA ' . $tahun, 's' => 1]], 20);
+        $xlsx->merge($sh, 'A1:' . XlsxWriter::colName($numCols - 1) . '1');
+
+        // Baris 2: header 1
+        $h1 = array_fill(0, $numCols, ['v' => '', 's' => 3]);
+        $h1[0]  = ['v' => 'No.', 's' => 3];
+        $h1[1]  = ['v' => 'Nama SPAM', 's' => 3];
+        $h1[2]  = ['v' => 'Titik Koordinat', 's' => 3];
+        $h1[3]  = ['v' => 'Est. Jarak Ibukota Prov.', 's' => 3];
+        $h1[4]  = ['v' => 'Dibangun Oleh', 's' => 3];
+        $h1[5]  = ['v' => 'Tahun dibangun SPAM', 's' => 3];
+        $h1[6]  = ['v' => 'Lokasi SPAM', 's' => 3];
+        $h1[7]  = ['v' => 'Wilayah Pelayanan', 's' => 3];
+        $h1[8]  = ['v' => 'Jumlah Penduduk (jiwa)', 's' => 3];
+        $h1[10] = ['v' => 'Unit Air Baku', 's' => 3];
+        $h1[13] = ['v' => 'Kapasitas IPA (L/det)', 's' => 3];
+        $h1[18] = ['v' => 'Volume Air Terjual', 's' => 3];
+        $h1[20] = ['v' => 'Idle Capacity (L/det)', 's' => 3];
+        $h1[21] = ['v' => 'Sistem Pengaliran', 's' => 3];
+        $h1[22] = ['v' => '% NRW', 's' => 3];
+        $h1[23] = ['v' => '% NRW ((distribusi - vol terjual) / distribusi)', 's' => 3];
+        $h1[24] = ['v' => 'Pelayanan Unit SR', 's' => 3];
+        $h1[27] = ['v' => 'Lembaga Pengelola', 's' => 3];
+        $h1[28] = ['v' => 'Status Keberfungsian', 's' => 3];
+        $h1[29] = ['v' => 'Keterangan', 's' => 3];
+        $xlsx->addRow($sh, $h1, 30);
+
+        $merges = [
+            'A2:A3', 'B2:B3', 'C2:C3', 'D2:D3', 'E2:E3', 'F2:F3', 'G2:G3', 'H2:H3',
+            'I2:J2', 'K2:M2', 'N2:R2', 'S2:T2',
+            'U2:U3', 'V2:V3', 'W2:W3', 'X2:X3', 'Y2:Y3', 'Z2:Z3', 'AA2:AA3', 'AB2:AB3', 'AC2:AC3', 'AD2:AD3',
+        ];
+
+        // Header 2 (baris 3)
+        $h2 = array_fill(0, $numCols, ['v' => '', 's' => 3]);
+        $h2[8]  = ['v' => 'Adm.', 's' => 3];
+        $h2[9]  = ['v' => 'Teknis', 's' => 3];
+        $h2[10] = ['v' => 'Nama Sumber', 's' => 3];
+        $h2[11] = ['v' => 'Tahun Dibangun', 's' => 3];
+        $h2[12] = ['v' => 'Kapasitas Pengambilan (L/det)', 's' => 3];
+        $h2[13] = ['v' => 'Terpasang', 's' => 3];
+        $h2[14] = ['v' => 'Produksi', 's' => 3];
+        $h2[15] = ['v' => 'Distribusi', 's' => 3];
+        $h2[16] = ['v' => 'Distribusi (m3/tahun)', 's' => 3];
+        $h2[17] = ['v' => 'Distribusi (L/det)', 's' => 3];
+        $h2[18] = ['v' => 'm3/thn', 's' => 3];
+        $h2[19] = ['v' => 'L/det', 's' => 3];
+        $h2[24] = ['v' => 'Total', 's' => 3];
+        $h2[25] = ['v' => 'Aktif', 's' => 3];
+        $h2[26] = ['v' => 'Terpasang', 's' => 3];
+        $xlsx->addRow($sh, $h2, 30);
+
+        foreach ($merges as $m) {
+            $xlsx->merge($sh, $m);
+        }
+
+        // Data
+        foreach ($rows as $r) {
+            $xlsx->addRow($sh, [
+                ['v' => (int) $r['no'], 's' => 2],
+                ['v' => $r['nama_spam'], 's' => 2],
+                ['v' => $r['titik_koordinat'], 's' => 2],
+                ['v' => $r['est_jarak_ibukota_prov'], 's' => 2],
+                ['v' => $r['dibangun_oleh'], 's' => 2],
+                ['v' => $r['tahun_dibangun_spam'] !== null ? (int) $r['tahun_dibangun_spam'] : null, 's' => 2],
+                ['v' => $r['lokasi_spam'], 's' => 2],
+                ['v' => $r['wilayah_pelayanan'], 's' => 2],
+                ['v' => $r['jumlah_penduduk_jiwa_adm'] !== null ? (int) $r['jumlah_penduduk_jiwa_adm'] : null, 's' => 2],
+                ['v' => $r['jumlah_penduduk_jiwa_teknis'] !== null ? (int) $r['jumlah_penduduk_jiwa_teknis'] : null, 's' => 2],
+                ['v' => $r['unit_air_baku_nama_sumber'], 's' => 2],
+                ['v' => $r['unit_air_baku_tahun_dibangun'] !== null ? (int) $r['unit_air_baku_tahun_dibangun'] : null, 's' => 2],
+                ['v' => $r['unit_air_baku_kapasitas_pengambilan_l_det'] !== null ? (float) $r['unit_air_baku_kapasitas_pengambilan_l_det'] : null, 's' => 4],
+                ['v' => $r['kapasitas_ipa_l_det_terpasang'] !== null ? (float) $r['kapasitas_ipa_l_det_terpasang'] : null, 's' => 4],
+                ['v' => $r['kapasitas_ipa_l_det_produksi'] !== null ? (float) $r['kapasitas_ipa_l_det_produksi'] : null, 's' => 4],
+                ['v' => $r['kapasitas_ipa_l_det_distribusi'] !== null ? (float) $r['kapasitas_ipa_l_det_distribusi'] : null, 's' => 4],
+                ['v' => $r['kapasitas_ipa_l_det_distribusi_m3_tahun'] !== null ? (float) $r['kapasitas_ipa_l_det_distribusi_m3_tahun'] : null, 's' => 4],
+                ['v' => $r['kapasitas_ipa_l_det_distribusi_l_det'] !== null ? (float) $r['kapasitas_ipa_l_det_distribusi_l_det'] : null, 's' => 5],
+                ['v' => $r['volume_air_terjual_m3_thn'] !== null ? (float) $r['volume_air_terjual_m3_thn'] : null, 's' => 4],
+                ['v' => $r['volume_air_terjual_l_det'] !== null ? (float) $r['volume_air_terjual_l_det'] : null, 's' => 5],
+                ['v' => $r['idle_capacity_l_det'] !== null ? (float) $r['idle_capacity_l_det'] : null, 's' => 5],
+                ['v' => $r['sistem_pengaliran'], 's' => 2],
+                ['v' => $r['nrw'] !== null ? (float) $r['nrw'] : null, 's' => 6],
+                ['v' => $r['nrw_distribusi_vol_terjual_distribusi'] !== null ? (float) $r['nrw_distribusi_vol_terjual_distribusi'] : null, 's' => 6],
+                ['v' => $r['pelayanan_unit_sr'] !== null ? (int) $r['pelayanan_unit_sr'] : null, 's' => 2],
+                ['v' => $r['pelayanan_unit_sr_aktif'] !== null ? (int) $r['pelayanan_unit_sr_aktif'] : null, 's' => 2],
+                ['v' => $r['pelayanan_unit_sr_terpasang'] !== null ? (int) $r['pelayanan_unit_sr_terpasang'] : null, 's' => 2],
+                ['v' => $r['lembaga_pengelola'], 's' => 2],
+                ['v' => $r['status_keberfungsian'], 's' => 2],
+                ['v' => $r['keterangan'], 's' => 2],
+            ]);
+        }
+
+        // Baris TOTAL
+        $nrwAvg  = $totalAvg('nrw');
+        $nrwdAvg = $totalAvg('nrw_distribusi_vol_terjual_distribusi');
+        $xlsx->addRow($sh, [
+            ['v' => 'TOTAL', 's' => 3],
+            ['v' => '', 's' => 2],
+            ['v' => '', 's' => 2],
+            ['v' => '', 's' => 2],
+            ['v' => '', 's' => 2],
+            ['v' => '', 's' => 2],
+            ['v' => '', 's' => 2],
+            ['v' => '', 's' => 2],
+            ['v' => (float) $totalSum('jumlah_penduduk_jiwa_adm'), 's' => 8],
+            ['v' => (float) $totalSum('jumlah_penduduk_jiwa_teknis'), 's' => 8],
+            ['v' => '', 's' => 2],
+            ['v' => '', 's' => 2],
+            ['v' => (float) $totalSum('unit_air_baku_kapasitas_pengambilan_l_det'), 's' => 8],
+            ['v' => (float) $totalSum('kapasitas_ipa_l_det_terpasang'), 's' => 8],
+            ['v' => (float) $totalSum('kapasitas_ipa_l_det_produksi'), 's' => 8],
+            ['v' => (float) $totalSum('kapasitas_ipa_l_det_distribusi'), 's' => 8],
+            ['v' => (float) $totalSum('kapasitas_ipa_l_det_distribusi_m3_tahun'), 's' => 8],
+            ['v' => (float) $totalSum('kapasitas_ipa_l_det_distribusi_l_det'), 's' => 4],
+            ['v' => (float) $totalSum('volume_air_terjual_m3_thn'), 's' => 8],
+            ['v' => (float) $totalSum('volume_air_terjual_l_det'), 's' => 4],
+            ['v' => (float) $totalSum('idle_capacity_l_det'), 's' => 4],
+            ['v' => '', 's' => 2],
+            ['v' => $nrwAvg, 's' => 6],
+            ['v' => $nrwdAvg, 's' => 6],
+            ['v' => (float) $totalSum('pelayanan_unit_sr'), 's' => 8],
+            ['v' => (float) $totalSum('pelayanan_unit_sr_aktif'), 's' => 8],
+            ['v' => (float) $totalSum('pelayanan_unit_sr_terpasang'), 's' => 8],
+            ['v' => '', 's' => 2],
+            ['v' => '', 's' => 2],
+            ['v' => '', 's' => 2],
+        ]);
+
+        $filename = 'DATA_TEKNIS_SPAM_' . $tahun . '.xlsx';
+        return $this->response
+            ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+            ->setBody($xlsx->toString());
     }
 }

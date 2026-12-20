@@ -84,7 +84,30 @@
 
 <body>
 
+    <?php $kopCenter = $kopCenter ?? false; ?>
     <div class="table-no-border">
+        <?php if ($kopCenter): ?>
+            <table>
+                <tr>
+                    <td class="text-center align-middle" colspan="2">
+                        <img src="<?= base_url() ?>/logo/perumda-gorut.png" width="100">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-center align-middle" colspan="2">
+                        <div class="fs-2 text-black fw-bold"><b>PERUSAHAAN UMUM DAERAH AIR MINUM</b></div>
+                        <div class="fs-2 text-black fw-semibold"><b>TIRTA GERBANG EMAS</b></div>
+                        <div class="fs-2 text-black fw-semibold"><b>KABUPATEN GORONTALO UTARA</b></div>
+                        <div class="fs-3 text-black">Jl. Kasmat Lahay Titidu - Kwandang No. 17, Telp. (0442) 310077, Kode Pos 96252</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <hr>
+                    </td>
+                </tr>
+            </table>
+        <?php else: ?>
         <table>
             <tr>
                 <td class="text-right align-middle" width="20%">
@@ -103,6 +126,7 @@
                 </td>
             </tr>
         </table>
+        <?php endif; ?>
     </div>
 
     <div>

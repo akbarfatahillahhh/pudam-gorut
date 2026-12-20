@@ -119,7 +119,7 @@ Total di tabel/PDF memakai aturan Excel: SUM untuk kolom angka, AVERAGE
 ## 5. Modul
 
 - URL: `/billing/spam` (route eksplisit); endpoint AJAX autoRoute
-  `/Billing/Spam/{data,ringkasan,new,edit,master,modal_export_pdf,export_pdf}`.
+  `/Billing/Spam/{data,ringkasan,new,edit,master,modal_export_pdf,export_pdf,export_excel}`.
 - Menu: grup **Data Master** (admin-only) -> *Data Teknis SPAM*.
   `'billing/spam'` didaftarkan di `sistem_prefix_admin()`; sistemnya ikut
   prefix `'billing'` di `sistem_peta_prefix()`. Non-admin ditolak 307.
@@ -127,7 +127,11 @@ Total di tabel/PDF memakai aturan Excel: SUM untuk kolom angka, AVERAGE
   di form read-only; saat edit tidak berubah).
 - Fitur: filter tahun, tabel 31 kolom mirip Excel + baris TOTAL, modal
   tambah/edit (kecamatan -> kelurahan terfilter), hapus, export PDF A3
-  landscape via mPDF (`WRITEPATH . 'mpdf_temp'`).
+  landscape via mPDF (`WRITEPATH . 'mpdf_temp'`; kop tengah lewat flag
+  `kopCenter => true` di `pdf/landscape.php`), export Excel
+  (`/Billing/Spam/export_excel?tahun=`, tombol *Excel* di toolbar) memakai
+  `App\Libraries\XlsxWriter` (ZipArchive, tanpa PhpSpreadsheet): 30 kolom
+  A..AD, header 2 baris merged, baris TOTAL, format 2 desimal/4 desimal/%.
 
 ## 6. Hasil uji 2026-12-21
 
@@ -141,6 +145,10 @@ Total di tabel/PDF memakai aturan Excel: SUM untuk kolom angka, AVERAGE
   NRW distribusi 31.07%, SR aktif 5958).
 - Insert uji (Q=10, S=15768, N=20) -> R=0.000317, T=0.5, U=19.99968,
   X=−1575.8; update & hapus OK, data kembali 12 baris.
-- `export_pdf?tahun=2026` 200 `application/pdf` 137 KB.
+- `export_pdf?tahun=2026` 200 `application/pdf` 137 KB (setelah kop
+  center).
+- `export_excel?tahun=2026` 200 `application/vnd.openxmlformats-*`
+  6371 byte; semua XML dalam zip valid, baris 1 judul, 2-3 header, 12
+  data, 16 TOTAL (I=90149, J=10567, S=836116, W=0.328, X=0.3107).
 - Login `admin04` (loket, non-admin): `/billing/spam` 307,
   `/Billing/Spam/data` 303 (ditolak).

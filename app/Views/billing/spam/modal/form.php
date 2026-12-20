@@ -240,11 +240,11 @@ $isEdit = ! empty($row['id']);
                 <label class="form-label spam-label">Lokasi SPAM</label>
                 <input type="text" name="lokasi_spam" class="form-control form-control-sm" value="<?= esc($v('lokasi_spam')) ?>" placeholder="Contoh: DESA TOLONGIO KEC. ANGGREK">
             </div>
-            <div class="col-lg-4">
+            <div class="col-lg-8">
                 <label class="form-label spam-label">Titik Koordinat</label>
                 <input type="text" name="titik_koordinat" class="form-control form-control-sm" value="<?= esc($v('titik_koordinat')) ?>" placeholder="51N ... E ... N">
             </div>
-            <div class="col-lg-3">
+            <div class="col-lg-4">
                 <label class="form-label spam-label">Est. Jarak Ibukota Prov.</label>
                 <input type="text" name="est_jarak_ibukota_prov" class="form-control form-control-sm" value="<?= esc($v('est_jarak_ibukota_prov')) ?>" placeholder="± 56 Km">
             </div>

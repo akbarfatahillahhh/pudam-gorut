@@ -170,7 +170,7 @@ $isEdit = ! empty($row['id']);
                 <?php endforeach; ?>
             </select>
         </div>
-        <div class="col-lg-6">
+        <div class="col-lg-4">
             <label class="form-label spam-label">Nama SPAM <span class="text-danger">*</span></label>
             <input type="text" name="nama_spam" id="spamNama" class="form-control form-control-sm" value="<?= esc($v('nama_spam')) ?>" placeholder="Contoh: SPAM TOLONGIO" required autocomplete="off">
         </div>
@@ -183,7 +183,7 @@ $isEdit = ! empty($row['id']);
                 <?php endforeach; ?>
             </select>
         </div>
-        <div class="col-lg-2">
+        <div class="col-lg-4">
             <label class="form-label spam-label">Lembaga Pengelola</label>
             <input type="text" name="lembaga_pengelola" class="form-control form-control-sm" value="<?= esc($v('lembaga_pengelola')) ?>">
         </div>

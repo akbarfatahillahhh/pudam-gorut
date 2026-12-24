@@ -5,7 +5,7 @@
      Harus dimuat setelah bootstrap.bundle.min.js dan jQuery. -->
 <script src="<?= base_url() ?>/assets/js/bootstrap5-jquery-bridge.js?v=<?= filemtime(FCPATH . 'assets/js/bootstrap5-jquery-bridge.js') ?>"></script>
 <script src="<?= base_url() ?>/assets/js/dashboard.js?v=<?= filemtime(FCPATH . 'assets/js/dashboard.js') ?>"></script>
-<script src="<?= base_url() ?>/assets/js/app.min.js"></script>
+<script src="<?= base_url() ?>/assets/js/app.min.js?v=<?= filemtime(FCPATH . 'assets/js/app.min.js') ?>"></script>
 <!-- <script src="<?= base_url() ?>/assets/js/sidebarmenu.js"></script> -->
 <!-- <script src="<?= base_url() ?>/assets/libs/jquery/dist/jquery.min.js"></script> -->
 <!-- <script src="<?= base_url() ?>/assets/libs/apexcharts/dist/apexcharts.min.js"></script> -->
